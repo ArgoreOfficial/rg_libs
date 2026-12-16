@@ -1,8 +1,9 @@
 # rg_libs
-various libraries and tools for RetroGadgets, as well as a LÖVE2D Compatibility Layer 
+3D Rendering and Maths utilities for RetroGadgets
+
+> With the 3.0.1 update of RetroGadgets we now have proper library support, so the below will be outdated for some time
 
 ## LÖVE2D Layer
-Fairly barebones right now but I'll keep working on it  
 
 To use with your own, copy `conf.lua`, `main.lua`, `Import/` and `RetroGadgets/` from this repository  
 At the top of `conf.lua` there is a table containing config for the gadget

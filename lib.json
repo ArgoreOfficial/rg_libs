@@ -1,0 +1,7 @@
+{
+    "name" : "rg_libs",
+    "description" : "3D Rendering and Maths utilities for RetroGadgets",
+    "root" : "src",
+    "license" : "MIT",
+    "documentationUrl" : "https://github.com/ArgoreOfficial/rg_libs"
+}
