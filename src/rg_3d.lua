@@ -23,7 +23,6 @@ local g_view_mat_trans_inv    = nil
 local g_model_mat             = nil
 local g_model_view_mat        = nil
 local g_model_mat_trans_inv   = nil
-local g_debug_texture         = gdt.ROM.User.SpriteSheets["debug.png"]
 
 local g_light_dir             = vec3(0, 1, 0)
 local g_view_space_light_dir  = vec3(0, 1, 0)
@@ -50,8 +49,8 @@ local function default_raster_tri(_p1, _p2, _p3)
 end
 
 local function default_raster_quad(_p1, _p2, _p3, _p4)
-	gdt.VideoChip0:RasterCustomSprite(_p1, _p2, _p3, _p4, g_debug_texture, vec2(0, 0), vec2(64, 64), color.white,
-		color.clear)
+	gdt.VideoChip0:FillTriangle(_p1, _p2, _p3, Color(0,0,153))
+	gdt.VideoChip0:FillTriangle(_p1, _p3, _p4, Color(0,0,153))
 end
 
 function lib:set_quad_func(_func)
