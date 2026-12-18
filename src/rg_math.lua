@@ -14,16 +14,9 @@ local function setup_const(t)
 	return proxy
 end
 
-local function assert_this(_this)
-	if _this ~= lib then 
-		error("Expected 'lib', got " .. type(_this) .. ". Did you use . instead of :?")  
-	end
-end
-
 lib.const.PI = 3.141592
 lib.const.EPSILON = 0.000001
 lib.const = setup_const(lib.const)
-
 
 function lib.nsin(_v)
 	return math.sin(_v) * 0.5 + 0.5
@@ -290,8 +283,6 @@ end
 --------------------------------------------------------
 
 function lib:line2(_start, _end)
-	assert_this(self)
-
 	return {
 		line_start = _start,
 		line_end   = _end
