@@ -2,8 +2,8 @@ local demo   = {}
 
 local vc     = gdt.VideoChip0
 
-local rmath  = require("rg_libs/rg_math")
-local r3d    = require("rg_libs/rg_3d")
+local rmath  = require("/rg_libs/rg_math")
+local r3d    = require("/rg_libs/rg_3d")
 
 -- Mesh faces
 
