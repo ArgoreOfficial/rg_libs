@@ -30,15 +30,18 @@ end
 --[[  Math                                            ]]
 --------------------------------------------------------
 
-function lib:radians(_degrees)
+-- Degrees to radians conversion
+function lib:radians(_degrees: number): number
 	return _degrees * (lib.const.PI / 180.0)
 end
 
-function lib:degrees(_radians)
+-- Radians to degrees conversion
+function lib:degrees(_radians: number): number
 	return _radians * (180.0 / lib.const.PI)
 end
 
-function lib:round_down_to_po2(_x)
+-- Round a value down to the nearest power of 2
+function lib:round_down_to_po2(_x: number): number
 	_x = bit32.bor(_x, bit32.rshift(_x, 1))
 	_x = bit32.bor(_x, bit32.rshift(_x, 2))
 	_x = bit32.bor(_x, bit32.rshift(_x, 4))
@@ -47,7 +50,8 @@ function lib:round_down_to_po2(_x)
 	return _x - bit32.rshift(_x, 1)
 end
 
-function lib:round_up_to_po2(_x)
+-- Round a value up to the nearest power of 2
+function lib:round_up_to_po2(_x: number): number
 	_x = _x - 1
 	_x = bit32.bor(_x, bit32.rshift(_x, 1))
 	_x = bit32.bor(_x, bit32.rshift(_x, 2))
@@ -57,37 +61,42 @@ function lib:round_up_to_po2(_x)
 	return _x + 1
 end
 
-function lib:round_to_po2(_n)
-	local v = _n - 1
+-- Round a value to the nearest power of 2  
+function lib:round_to_po2(_x: number): number
+	local v = _x - 1
 	v = bit32.bor(v, bit32.rshift(v, 1))
 	v = bit32.bor(v, bit32.rshift(v, 2))
 	v = bit32.bor(v, bit32.rshift(v, 4))
 	v = bit32.bor(v, bit32.rshift(v, 8))
 	v = bit32.bor(v, bit32.rshift(v, 16))
-	v = v + 1                  -- next power of 2
+	v = v + 1 -- next power of 2
 
 	local x = bit32.rshift(v, 1) -- previous power of 2
 
-	return (math.abs(v - _n) > math.abs(_n - x)) and x or v
+	return (math.abs(v - _x) > math.abs(_x - x)) and x or v
 end
 
-function lib:lerp(_a, _b, _t)
+-- Linearly Interpolate between _a and _b
+function lib:lerp(_a, _b, _t: number)
 	return _a + (_b - _a) * _t
 end
 
-function lib:map_range(_input, _input_start, _input_end, _output_start, _output_end)
-	return _output_start + ((_output_end - _output_start) / (_input_end - _input_start)) * (_input - _input_start)
+-- Map a value between a range to a new range  
+function lib:map_range(_value, _old_start, _old_end, _new_start, _new_end)
+	return _new_start + ((_new_end - _new_start) / (_old_end - _old_start)) * (_value - _old_start)
 end
 
 --------------------------------------------------------
 --[[  Vector 2                                        ]]
 --------------------------------------------------------
 
-function lib:vec2_len(_vec)
+-- Returns the length of a vec2 vector
+function lib:vec2_len(_vec: vec2): number
 	return math.sqrt(_vec.X * _vec.X + _vec.Y * _vec.Y)
 end
 
-function lib:vec2_normalize(_vec)
+-- Returns a normalized vec2 vector
+function lib:vec2_normalize(_vec: vec2): vec2
 	local len = math.sqrt(_vec.X * _vec.X + _vec.Y * _vec.Y)
 	if len == 0 then
 		return vec2(0, 0)
@@ -99,11 +108,13 @@ end
 --[[  Vector 3                                        ]]
 --------------------------------------------------------
 
-function lib:vec3_len(_vec)
+-- Returns the length of a vec3 vector
+function lib:vec3_len(_vec: vec3): number
 	return math.sqrt(_vec.X * _vec.X + _vec.Y * _vec.Y + _vec.Z * _vec.Z)
 end
 
-function lib:vec3_normalize(_vec)
+-- Returns a normalized vec3 vector
+function lib:vec3_normalize(_vec: vec3): vec3
 	local len = math.sqrt(_vec.X * _vec.X + _vec.Y * _vec.Y + _vec.Z * _vec.Z)
 	if len == 0 then
 		return vec3(0, 0, 0)
@@ -111,7 +122,8 @@ function lib:vec3_normalize(_vec)
 	return _vec / len
 end
 
-function lib:vec3_cross(_lhs, _rhs)
+-- Returns the cross product between two vec3 vectors
+function lib:vec3_cross(_lhs: vec3, _rhs: vec3): vec3
 	return vec3(
 		_lhs.Y * _rhs.Z - _lhs.Z * _rhs.Y,
 		_lhs.Z * _rhs.X - _lhs.X * _rhs.Z,
@@ -119,23 +131,27 @@ function lib:vec3_cross(_lhs, _rhs)
 	)
 end
 
-function lib:vec3_dot(_lhs, _rhs)
+-- Returns the dot product between two vec3 vectors
+function lib:vec3_dot(_lhs: vec3, _rhs: vec3): number
 	return (_lhs.X * _rhs.X)
 		+ (_lhs.Y * _rhs.Y)
 		+ (_lhs.Z * _rhs.Z)
 end
 
-function lib:vec3_to_screen(_vec, _width, _height, _depth)
+-- Projects a vec3 vector _vec from clip space to screen space  
+-- _depth - [optional] Z component
+function lib:vec3_to_screen(_vec: vec3, _screen_width: number, _screen_height: number, _depth: number)
 	return vec3(
-		(_vec.X / 2 + 0.5) * _width,
-		(-_vec.Y / 2 + 0.5) * _height,
+		(_vec.X / 2 + 0.5) * _screen_width,
+		(-_vec.Y / 2 + 0.5) * _screen_height,
 		_depth or 0
 	)
 end
 
-function lib:vec3_from_screen(_vec, _width, _height)
-	local x = _vec.X / _width
-	local y = _vec.Y / _height
+-- Projects a vec3 vector _vec from screen space to clip space  
+function lib:vec3_from_screen(_vec: vec3, _screen_width: number, _screen_height: number)
+	local x = _vec.X / _screen_width
+	local y = _vec.Y / _screen_height
 
 	x = x - 0.5
 	y = y - 0.5
@@ -146,7 +162,8 @@ function lib:vec3_from_screen(_vec, _width, _height)
 	return vec3(x, -y, _vec.Z or 0)
 end
 
-function lib:vec3_mult(_lhs, _rhs)
+-- Component-wise vec3 multiplication
+function lib:vec3_mult(_lhs: vec3, _rhs: vec3)
 	return vec3(
 		_lhs.X * _rhs.X,
 		_lhs.Y * _rhs.Y,
@@ -154,11 +171,13 @@ function lib:vec3_mult(_lhs, _rhs)
 	)
 end
 
-function lib:vec3_to_color(_vec)
+-- Direct vec3 to Color cast
+function lib:vec3_to_color(_vec: vec3): color
 	return Color(_vec.X, _vec.Y, _vec.Z)
 end
 
-function lib:rot_to_dir(_pitch, _yaw)
+-- Creates a direction vector from pitch and yaw in radians
+function lib:rot_to_dir(_pitch: number, _yaw: number): vec3
 	return vec3(
 		math.cos(_yaw) * math.cos(_pitch),
 		math.sin(_pitch),
@@ -170,9 +189,11 @@ end
 --[[  Vector 4                                        ]]
 --------------------------------------------------------
 
+type vec4 = {X: number, Y: number, Z: number, W: number}
 local vec4_meta = {}
 
-function lib:vec4(_x, _y, _z, _w)
+-- Creates and returns a vec4 vector with components X, Y, Z, and W
+function lib:vec4(_x: number, _y: number, _z: number, _w: number): vec4
 	local vec = setmetatable({ X = _x or 0, Y = _y or 0, Z = _z or 0, W = _w or 0 }, vec4_meta)
 	return vec
 end
@@ -237,7 +258,8 @@ function vec4_meta.__eq(_lhs, _rhs)
 		(_lhs.W or 0) == (_rhs.W or 0)
 end
 
-function lib:vec4_normalize(_vec)
+-- Returns a normalized vec4 vector
+function lib:vec4_normalize(_vec: vec4): vec4
 	local len = math.pow(_vec.X, 2) +
 		math.pow(_vec.Y, 2) +
 		math.pow(_vec.Z, 2) +
@@ -248,11 +270,12 @@ function lib:vec4_normalize(_vec)
 	return _vec / len
 end
 
-function lib:vec4_to_screen(_vec, _width, _height)
+-- Projects a vec4 vector from clip space to screen space
+function lib:vec4_to_screen(_vec, _screen_width, _screen_height): vec2
 	local n = _vec / _vec.W
 	return vec2(
-		(n.X / 2 + 0.5) * _width,
-		(-n.Y / 2 + 0.5) * _height
+		(n.X / 2 + 0.5) * _screen_width,
+		(-n.Y / 2 + 0.5) * _screen_height
 	)
 end
 
@@ -260,14 +283,16 @@ end
 --[[  AABB                                            ]]
 --------------------------------------------------------
 
-function lib:aabb3(_min, _max)
+-- Creates and return a 3D axis aligned bounding box
+function lib:aabb3(_min: vec3, _max: vec3)
 	return {
 		min = _min,
 		max = _max
 	}
 end
 
-function lib:aabb3_intersects_aabb3(_a, _b)
+-- Returns true if two AABBs intersect
+function lib:aabb3_intersects_aabb3(_a, _b): boolean
 	return
 		_a.min.X <= _b.max.X and
 		_a.max.X >= _b.min.X and
@@ -281,6 +306,7 @@ end
 --[[  Line                                            ]]
 --------------------------------------------------------
 
+-- Creates and returns a 2D line
 function lib:line2(_start, _end)
 	return {
 		line_start = _start,
@@ -288,7 +314,8 @@ function lib:line2(_start, _end)
 	}
 end
 
--- where _a is infinite line and _b is line segment
+-- Returns the intersection point of an infinite line and finite line segment  
+-- nil if no intersection
 function lib:line_intersects_segment(_line, _segment)
 	local x     = _line.line_start - _segment.line_start
 	local d1    = _segment.line_end - _segment.line_start
@@ -302,7 +329,8 @@ function lib:line_intersects_segment(_line, _segment)
 	return _segment.line_start + d1 * t1
 end
 
--- where _a and _b are both infinite lines
+-- Returns the intersection point of two infinite lines  
+-- nil if no intersection
 function lib:line_intersects_line(_a, _b)
 	local x     = _a.line_start - _b.line_start
 	local d1    = _b.line_end - _b.line_start
@@ -311,10 +339,6 @@ function lib:line_intersects_line(_a, _b)
 	local t1    = (x.X * d2.Y - x.Y * d2.X) / cross
 
 	return _b.line_start + d1 * t1
-end
-
-function lib:line_point_side(a, b, c)
-	return (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X) > 0 and 1 or -1
 end
 
 --------------------------------------------------------
@@ -339,11 +363,11 @@ local function _matrix_generic_mult(_a, _b)
 	return res
 end
 
-
 --------------------------------------------------------
 --[[  Matrix 2x2                                      ]]
 --------------------------------------------------------
 
+-- Creates and returns as 2x2 matrix
 function lib:mat2(_00, _01, _10, _11)
 	return {
 		m00 = _00 or 1,
@@ -353,6 +377,7 @@ function lib:mat2(_00, _01, _10, _11)
 	}
 end
 
+-- Creates and returns a 2x2 matrix from two vec2 vectors
 function lib:mat2_vec2(_0, _1)
 	return lib:mat2(
 		_0.X, _0.Y,
@@ -360,6 +385,7 @@ function lib:mat2_vec2(_0, _1)
 	)
 end
 
+-- Returns the determinant of a 2x2 matrix
 function lib:mat2_determinant(_mat)
 	return (_mat.m00 * _mat.m11) - (_mat.m01 * _mat.m10)
 end
@@ -368,6 +394,7 @@ end
 --[[  Matrix 3x3                                      ]]
 --------------------------------------------------------
 
+-- Creates and returns as 3x3 matrix
 function lib:mat3x3(_00, _01, _02, _10, _11, _12, _20, _21, _22)
 	return {
 		m00 = _00 or 1,
@@ -382,6 +409,7 @@ function lib:mat3x3(_00, _01, _02, _10, _11, _12, _20, _21, _22)
 	}
 end
 
+-- Creates and returns a 3x3 matrix from three vec3 vectors
 function lib:mat3x3_from_vec3(_0, _1, _2)
 	return lib:mat3x3(
 		_0.X or 1, _0.Y or 0, _0.Z or 0,
@@ -390,12 +418,14 @@ function lib:mat3x3_from_vec3(_0, _1, _2)
 	)
 end
 
+-- Prints the components of a 3x3 matrix
 function lib:mat3_print(_mat)
 	print(_mat.m00, _mat.m01, _mat.m02, _mat.m03)
 	print(_mat.m10, _mat.m11, _mat.m12, _mat.m13)
 	print(_mat.m20, _mat.m21, _mat.m22, _mat.m23)
 end
 
+-- Transforms and returns a vec2 vector with a 3x3 matrix 
 function lib:mat3x3_transform(_mat, _vec)
 	local x = _vec.X
 	local y = _vec.Y
@@ -405,6 +435,7 @@ function lib:mat3x3_transform(_mat, _vec)
 	)
 end
 
+-- Multiplies two 3x3 matrices
 function lib:mat3x3_mult_mat3x3(_a, _b)
 	local res = lib:mat3x3()
 
@@ -421,6 +452,7 @@ function lib:mat3x3_mult_mat3x3(_a, _b)
 	return res
 end
 
+-- Multiplies a 3x3 matrix and vec3 vector together
 function lib:mat3_mult_vec3(_mat, _vec)
 	return vec3(
 		_vec.X * _mat.m00 + _vec.Y * _mat.m01 + _vec.Z * _mat.m02,
@@ -429,6 +461,7 @@ function lib:mat3_mult_vec3(_mat, _vec)
 	)
 end
 
+-- Multiplies a vec3 vector and 3x3 matrix together
 function lib:vec3_mult_mat3(_vec, _mat)
 	return vec3(
 		_vec.X * _mat.m00 + _vec.Y * _mat.m10 + _vec.Z * _mat.m20,
@@ -437,6 +470,7 @@ function lib:vec3_mult_mat3(_vec, _mat)
 	)
 end
 
+-- Returns the inverse of a 3x3 matrix
 function lib:mat3_inverse(_mat)
 	local ret = lib:mat3x3()
 	local det = _mat.m00 * (_mat.m11 * _mat.m22 - _mat.m21 * _mat.m12) -
@@ -458,6 +492,7 @@ function lib:mat3_inverse(_mat)
 	return ret
 end
 
+-- Returns the transpose of 3x3 matrix
 function lib:mat3_transpose(_mat)
 	return lib:mat3x3(
 		_mat.m00, _mat.m10, _mat.m20,
@@ -466,6 +501,7 @@ function lib:mat3_transpose(_mat)
 	)
 end
 
+-- Returns the transposed inverse of a matrix
 function lib:mat3_transposed_inverse(_mat)
 	local ret = lib:mat3x3()
 	local det = _mat.m00 * (_mat.m11 * _mat.m22 - _mat.m21 * _mat.m12) -
@@ -491,6 +527,7 @@ end
 --[[  Matrix 4x4                                      ]]
 --------------------------------------------------------
 
+-- Creates and returns a 4x4 matrix
 function lib:mat4(
 	_00, _01, _02, _03,
 	_10, _11, _12, _13,
@@ -516,6 +553,7 @@ function lib:mat4(
 	}
 end
 
+-- Prints the components of a 4x4 matrix
 function lib:mat4_print(_mat)
 	print(_mat.m00, _mat.m01, _mat.m02, _mat.m03)
 	print(_mat.m10, _mat.m11, _mat.m12, _mat.m13)
@@ -523,6 +561,7 @@ function lib:mat4_print(_mat)
 	print(_mat.m30, _mat.m31, _mat.m32, _mat.m33)
 end
 
+-- Multiplies a 4x4 matrix and a vec4 vector together
 function lib:mat4_mult_vec4(_mat, _vec)
 	return lib:vec4(
 		_vec.X * _mat.m00 + _vec.Y * _mat.m01 + _vec.Z * _mat.m02 + _vec.W * _mat.m03,
@@ -532,6 +571,7 @@ function lib:mat4_mult_vec4(_mat, _vec)
 	)
 end
 
+-- Multiplies a vec4 vector and a 4x4 matrix together
 function lib:vec4_mult_mat4(_mat, _vec)
 	return lib:vec4(
 		_vec.X * _mat.m00 + _vec.Y * _mat.m10 + _vec.Z * _mat.m20 + _vec.W * _mat.m30,
@@ -541,6 +581,7 @@ function lib:vec4_mult_mat4(_mat, _vec)
 	)
 end
 
+-- Transforms a vec4 vector with a 4x4 matrix 
 function lib:mat4_transform(_mat, _vec)
 	return lib:vec4_mult_mat4(
 		_mat,
@@ -548,6 +589,7 @@ function lib:mat4_transform(_mat, _vec)
 	)
 end
 
+-- Returns the inverse of a 4x4 matrix, or identity if none exists
 function lib:mat4_inverse(_m)
 	local A2323 = _m.m22 * _m.m33 - _m.m23 * _m.m32
 	local A1323 = _m.m21 * _m.m33 - _m.m23 * _m.m31
@@ -600,9 +642,8 @@ function lib:mat4_inverse(_m)
 	return im
 end
 
+-- Returns the transpose of a 4x4 matrix
 function lib:mat4_transpose(_mat)
-	if not _mat then error("cannot transpose nil") end
-
 	local res = lib:mat4()
 
 	res.m00 = _mat.m00
@@ -625,7 +666,7 @@ function lib:mat4_transpose(_mat)
 	return res
 end
 
--- https://github.com/ArgoreOfficial/Wyvern/blob/dev/src/engine/wv/math/matrix_core.h#L272
+-- Creates a perspective matrix from display aspect, FOV, near, and far planes
 function lib:mat4_perspective(_aspect, _fov, _near, _far)
 	local e = 1.0 / math.tan(_fov / 2.0)
 	local m00 = e / _aspect
@@ -642,9 +683,9 @@ function lib:mat4_perspective(_aspect, _fov, _near, _far)
 	return res
 end
 
--- Camera to World Matrix
-function lib:mat4_look_at_c2w(_from, _to, _up)
-	local forward = lib:vec3_normalize(_from - _to)
+-- Creates a camera to world look-at matrix
+function lib:mat4_look_at_c2w(_eye, _center, _up)
+	local forward = lib:vec3_normalize(_eye - _center)
 	local right = lib:vec3_normalize(lib:vec3_cross(_up, forward))
 	local up = lib:vec3_cross(forward, right)
 
@@ -652,11 +693,11 @@ function lib:mat4_look_at_c2w(_from, _to, _up)
 		right.X, right.Y, right.Z, 0,
 		up.X, up.Y, up.Z, 0,
 		forward.X, forward.Y, forward.Z, 0,
-		_from.X, _from.Y, _from.Z, 1
+		_eye.X, _eye.Y, _eye.Z, 1
 	)
 end
 
--- View (World to Camera) Matrix == inverse(mat4_look_at_c2w)
+-- Creates a view look-at matrix  
 function lib:mat4_look_at(_eye, _center, _up)
 	local f = lib:vec3_normalize(_center - _eye)
 	local s = lib:vec3_normalize(lib:vec3_cross(f, _up))
@@ -678,6 +719,7 @@ function lib:mat4_look_at(_eye, _center, _up)
 	return mat
 end
 
+-- Multiplies two 4x4 matrices together
 function lib:mat4_mult_mat4(_lhs, _rhs)
 	if not _lhs then return _rhs end
 	if not _rhs then return _lhs end
@@ -704,8 +746,8 @@ function lib:mat4_mult_mat4(_lhs, _rhs)
 	return res
 end
 
--- wv::Matrix4x4::scale
-function lib:mat4_scale(_m, _scale)
+-- Scales a 4x4 matrix 
+function lib:mat4_scale(_m, _scale:vec3)
 	return lib:mat4_mult_mat4(lib:mat4(
 		_scale.X, 0.0, 0.0, 0.0,
 		0.0, _scale.Y, 0.0, 0.0,
@@ -713,7 +755,7 @@ function lib:mat4_scale(_m, _scale)
 	), _m)
 end
 
--- wv::Matrix4x4::rotateX
+-- Rotates a 4x4 matrix [_angle] radians around the X axis
 function lib:mat4_rotateX(_m, _angle)
 	local mat = lib:mat4(
 		1.0, 0.0, 0.0, 0.0,
@@ -724,7 +766,7 @@ function lib:mat4_rotateX(_m, _angle)
 	return lib:mat4_mult_mat4(mat, _m)
 end
 
--- wv::Matrix4x4::rotateY
+-- Rotates a 4x4 matrix [_angle] radians around the Y axis
 function lib:mat4_rotateY(_m, _angle)
 	local mat = lib:mat4(
 		math.cos(_angle), 0.0, -math.sin(_angle), 0.0,
@@ -735,7 +777,7 @@ function lib:mat4_rotateY(_m, _angle)
 	return lib:mat4_mult_mat4(mat, _m)
 end
 
--- wv::Matrix4x4::rotateZ
+-- Rotates a 4x4 matrix [_angle] radians around the Z axis
 function lib:mat4_rotateZ(_m, _angle)
 	local mat = lib:mat4(
 		math.cos(_angle), math.sin(_angle), 0.0, 0.0,
@@ -746,7 +788,7 @@ function lib:mat4_rotateZ(_m, _angle)
 	return lib:mat4_mult_mat4(mat, _m)
 end
 
--- wv::Matrix4x4
+-- Translates a 4x4 matrix
 function lib:mat4_translate(_m, _t)
 	return lib:mat4_mult_mat4(lib:mat4(
 		1.0, 0.0, 0.0, 0.0,
@@ -756,6 +798,7 @@ function lib:mat4_translate(_m, _t)
 	), _m)
 end
 
+-- Creates a model matrix from position, rotation (in degrees), and scale
 function lib:mat4_model_matrix(_pos, _rot, _scale)
 	local model = lib:mat4()
 
@@ -774,6 +817,7 @@ end
 --[[  Geometry                                        ]]
 --------------------------------------------------------
 
+-- Returns the area of a 4-point polygon
 function lib:area_of_four_points(_a, _b, _c, _d)
 	local v = (_a.X * _b.Y - _a.Y * _b.X) +
 		(_b.X * _c.Y - _b.Y * _c.X) +
@@ -782,6 +826,7 @@ function lib:area_of_four_points(_a, _b, _c, _d)
 	return v / 2
 end
 
+-- Returns the normal direction of a vec3 triangle
 function lib:get_triangle_normal(_triangle)
 	local U = _triangle[2] - _triangle[1]
 	local V = _triangle[3] - _triangle[1]
